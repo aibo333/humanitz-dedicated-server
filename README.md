@@ -105,9 +105,9 @@ git clone https://github.com/aibo333/humanitz-dedicated-server.git C:\Humanitz-D
 - 實際讀取的設定檔：`server\HumanitZServer\GameServerSettings.ini`（初次安裝時尚未存在）
 
 #### 產生與編輯 `GameServerSettings.ini`
-1. 你可以直接執行一次 `scripts\start_server.bat`（腳本會自動從 `REF_GameServerSettings.ini` 複製一份建立 `GameServerSettings.ini`）並等它初始化後關閉；**或直接手動複製**：
+1. 你可以直接執行一次 `scripts\start_server.bat`（腳本會自動從 `REF_GameServerSettings.ini` 複製一份建立 `GameServerSettings.ini`，並預先把 `MaxPlayers` 改為 `8`）並等它初始化後關閉；**或直接手動複製**：
    - 複製 `server\HumanitZServer\REF_GameServerSettings.ini` → 同目錄改名為 `GameServerSettings.ini`
-   - 或直接複製本倉庫整理好的中文註解範本 [`config/GameServerSettings.ini.example`](config/GameServerSettings.ini.example) 到 `server\HumanitZServer\GameServerSettings.ini`
+   - 或直接複製本倉庫整理好的中文註解範本 [`config/GameServerSettings.ini.example`](config/GameServerSettings.ini.example)（已預先設好 `MaxPlayers=8`）到 `server\HumanitZServer\GameServerSettings.ini`
 2. 用記事本（或 VS Code）打開 `server\HumanitZServer\GameServerSettings.ini`，依需求修改常用設定：
 
 | 參數 | 建議值（親友團參考） | 說明 |

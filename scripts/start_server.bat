@@ -30,10 +30,12 @@ if "%SERVER_EXE%"=="" (
     exit /b 1
 )
 
-if exist "%SERVER_DIR%\HumanitZServer\REF_GameServerSettings.ini" (
-    if not exist "%SERVER_DIR%\HumanitZServer\GameServerSettings.ini" (
-        echo [初始化] 找不到 GameServerSettings.ini，自動從 REF_GameServerSettings.ini 建立預設設定檔...
-        copy /Y "%SERVER_DIR%\HumanitZServer\REF_GameServerSettings.ini" "%SERVER_DIR%\HumanitZServer\GameServerSettings.ini" >nul
+set "REF_INI=%SERVER_DIR%\HumanitZServer\REF_GameServerSettings.ini"
+set "ACTIVE_INI=%SERVER_DIR%\HumanitZServer\GameServerSettings.ini"
+if exist "%REF_INI%" (
+    if not exist "%ACTIVE_INI%" (
+        echo [初始化] 找不到 GameServerSettings.ini，自動從 REF_GameServerSettings.ini 建立並將 MaxPlayers 設為 8...
+        powershell -NoProfile -Command "$c = [System.IO.File]::ReadAllText($env:REF_INI); $c = [regex]::Replace($c, '(?m)^MaxPlayers=\d+', 'MaxPlayers=8'); [System.IO.File]::WriteAllText($env:ACTIVE_INI, $c)"
     )
 )
 

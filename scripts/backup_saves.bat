@@ -42,4 +42,4 @@ if "%COPIED%"=="0" (
     echo [完成] 已備份至: "%BACKUP_DIR%"
 )
 
-pause
+if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause

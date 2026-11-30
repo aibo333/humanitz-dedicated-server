@@ -1,0 +1,148 @@
+name: Verify Windows Server Setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_steamcmd_and_boot:
+        description: "Download HumanitZ Dedicated Server via SteamCMD and test-boot briefly"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  verify-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Windows CRLF line endings for scripts
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path scripts, config -File
+          foreach ($f in $files) {
+            $raw = [System.IO.File]::ReadAllText($f.FullName)
+            $hasCRLF = $raw.Contains("`r`n")
+            Write-Host "$($f.Name): CRLF=$hasCRLF"
+            if (-not $hasCRLF) {
+              throw "$($f.Name) does not have CRLF line endings!"
+            }
+          }
+
+      - name: Validate PowerShell firewall script syntax and cmdlets
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          $scriptPath = Resolve-Path ".\scripts\open_firewall.ps1"
+          [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PowerShell syntax OK: $scriptPath"
+          Get-Command New-NetFirewallRule, Get-NetFirewallRule, Remove-NetFirewallRule | Format-Table Name, ModuleName -AutoSize
+
+      - name: Smoke test backup_saves.bat with mock saves
+        shell: cmd
+        run: |
+          mkdir server\TSSGame\Saved\SaveGames
+          echo mock-save > server\TSSGame\Saved\SaveGames\test.sav
+          mkdir server\HumanitZServer
+          copy config\GameServerSettings.ini.example server\HumanitZServer\GameServerSettings.ini >nul
+          call scripts\backup_saves.bat
+          if errorlevel 1 exit /b 1
+          dir /s /b backups
+          rmdir /s /q server
+          rmdir /s /q backups
+
+      - name: Download SteamCMD and run install_or_update.bat
+        if: ${{ inputs.test_steamcmd_and_boot }}
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path .\steamcmd | Out-Null
+          $zipPath = ".\steamcmd\steamcmd.zip"
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath .\steamcmd -Force
+          Remove-Item $zipPath -Force
+
+          # First run lets steamcmd self-update; ignore its first self-update exit code if needed, then run our script
+          & .\scripts\install_or_update.bat
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "First install_or_update.bat exited with $LASTEXITCODE (possibly SteamCMD self-update); retrying once..."
+            & .\scripts\install_or_update.bat
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Inspect installed server binaries and INI templates
+        if: ${{ inputs.test_steamcmd_and_boot }}
+        shell: powershell
+        run: |
+          Write-Host "=== Executables under server\ ==="
+          Get-ChildItem -Path .\server -Recurse -Filter *.exe | Select-Object FullName, Length | Format-Table -AutoSize
+          Write-Host "=== INI files under server\ ==="
+          Get-ChildItem -Path .\server -Recurse -Filter *.ini | Select-Object FullName, Length | Format-Table -AutoSize
+
+          $refIni = Get-ChildItem -Path .\server -Recurse -Filter "*GameServerSettings*.ini" | Select-Object -First 1
+          if ($refIni) {
+            Write-Host "=== Contents of $($refIni.FullName) ==="
+            Get-Content $refIni.FullName
+          }
+
+      - name: Test-boot start_server.bat and inspect generated files/logs
+        if: ${{ inputs.test_steamcmd_and_boot }}
+        shell: powershell
+        run: |
+          $logOut = ".\server_stdout.log"
+          $logErr = ".\server_stderr.log"
+          $proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "scripts\start_server.bat" -PassThru -RedirectStandardOutput $logOut -RedirectStandardError $logErr
+
+          $deadline = (Get-Date).AddSeconds(60)
+          $foundSession = $false
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 3
+            if ($proc.HasExited) {
+              Write-Host "Server process exited early with code $($proc.ExitCode)"
+              break
+            }
+            if (Test-Path $logOut) {
+              $txt = Get-Content $logOut -Raw -ErrorAction SilentlyContinue
+              if ($txt -match "Session created") {
+                $foundSession = $true
+                Write-Host "Detected 'Session created' in stdout!"
+                break
+              }
+            }
+            $savedLogs = Get-ChildItem -Path .\server -Recurse -Filter *.log -ErrorAction SilentlyContinue
+            foreach ($sl in $savedLogs) {
+              $stxt = Get-Content $sl.FullName -Raw -ErrorAction SilentlyContinue
+              if ($stxt -match "Session created") {
+                $foundSession = $true
+                Write-Host "Detected 'Session created' in $($sl.FullName)!"
+                break
+              }
+            }
+            if ($foundSession) { break }
+          }
+
+          if (-not $proc.HasExited) {
+            Write-Host "Stopping test server process tree..."
+            taskkill /PID $proc.Id /T /F | Out-Null
+          }
+
+          Write-Host "=== Stdout ==="
+          if (Test-Path $logOut) { Get-Content $logOut -Tail 80 }
+          Write-Host "=== Stderr ==="
+          if (Test-Path $logErr) { Get-Content $logErr -Tail 40 }
+
+          Write-Host "=== Generated INI & Save directories after first boot ==="
+          Get-ChildItem -Path .\server -Recurse -Include "*GameServerSettings*.ini", "*.log" | Select-Object FullName, Length | Format-Table -AutoSize
+          $genIni = Get-ChildItem -Path .\server -Recurse -Filter "GameServerSettings.ini" | Select-Object -First 1
+          if ($genIni) {
+            Write-Host "=== Generated GameServerSettings.ini ($($genIni.FullName)) ==="
+            Get-Content $genIni.FullName
+          }

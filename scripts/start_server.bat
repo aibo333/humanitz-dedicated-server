@@ -26,7 +26,7 @@ if exist "%SERVER_DIR%\HumanitZServer.exe" (
 if "%SERVER_EXE%"=="" (
     echo [錯誤] 在 "%SERVER_DIR%" 找不到伺服端執行檔。
     echo 請確認已執行 scripts\install_or_update.bat，或將 Steam 下載的伺服端路徑調整為 "%SERVER_DIR%"。
-    pause
+    if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
@@ -41,4 +41,4 @@ echo ===========================================================================
 
 echo.
 echo 伺服器已停止運行。
-pause
+if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause

@@ -19,7 +19,7 @@ if not exist "%STEAMCMD_DIR%\steamcmd.exe" (
     echo [錯誤] 找不到 "%STEAMCMD_DIR%\steamcmd.exe"
     echo 請先下載 Valve 官方 SteamCMD 並解壓縮到 "%STEAMCMD_DIR%"：
     echo https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip
-    pause
+    if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
@@ -32,9 +32,9 @@ echo [2/3] 開始下載 / 更新 HumanitZ Dedicated Server (AppID: %APP_ID%)...
 
 if errorlevel 1 (
     echo [錯誤] SteamCMD 執行失敗，請檢查網路連線或磁碟空間。
-    pause
+    if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
 echo [3/3] 完成！伺服端檔案已安裝／更新至 "%SERVER_DIR%"
-pause
+if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause

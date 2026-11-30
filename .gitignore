@@ -1,0 +1,23 @@
+# SteamCMD 與伺服端執行檔（避免將幾 GB 遊戲檔與真實密碼推上 GitHub）
+steamcmd/
+server/
+backups/
+logs/
+*.exe
+*.dll
+*.pak
+*.utoc
+*.ucas
+*.sav
+*.log
+
+# 真實設定檔（請複製 config/GameServerSettings.ini.example 修改，避免洩漏密碼）
+GameServerSettings.ini
+F_ReservedSlots.txt
+F_MVPAccess.txt
+!config/GameServerSettings.ini.example
+
+# OS / 編輯器暫存檔
+.DS_Store
+Thumbs.db
+*.tmp

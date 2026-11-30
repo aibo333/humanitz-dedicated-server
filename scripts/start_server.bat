@@ -1,0 +1,44 @@
+@echo off
+setlocal enabledelayedexpansion
+chcp 65001 >nul
+
+REM ============================================================================
+REM HumanitZ Dedicated Server 啟動腳本 (Windows)
+REM 支援自動偵測不同版本資料夾下的執行檔名稱
+REM ============================================================================
+
+set "REPO_ROOT=%~dp0.."
+for %%I in ("%REPO_ROOT%") do set "REPO_ROOT=%%~fI"
+set "SERVER_DIR=%REPO_ROOT%\server"
+
+set "GAME_PORT=7777"
+set "QUERY_PORT=27015"
+set "SERVER_EXE="
+
+if exist "%SERVER_DIR%\HumanitZServer.exe" (
+    set "SERVER_EXE=%SERVER_DIR%\HumanitZServer.exe"
+) else if exist "%SERVER_DIR%\TSSGameServer.exe" (
+    set "SERVER_EXE=%SERVER_DIR%\TSSGameServer.exe"
+) else if exist "%SERVER_DIR%\HumanitZServer\Binaries\Win64\HumanitZServer-Win64-Shipping.exe" (
+    set "SERVER_EXE=%SERVER_DIR%\HumanitZServer\Binaries\Win64\HumanitZServer-Win64-Shipping.exe"
+)
+
+if "%SERVER_EXE%"=="" (
+    echo [錯誤] 在 "%SERVER_DIR%" 找不到伺服端執行檔。
+    echo 請確認已執行 scripts\install_or_update.bat，或將 Steam 下載的伺服端路徑調整為 "%SERVER_DIR%"。
+    pause
+    exit /b 1
+)
+
+echo ============================================================================
+echo 正在啟動 HumanitZ Dedicated Server...
+echo 執行檔: "%SERVER_EXE%"
+echo 遊戲埠: %GAME_PORT% (UDP) / Steam 查詢埠: %QUERY_PORT% (UDP)
+echo 當日誌出現 "Session created!" 即代表開服成功。
+echo ============================================================================
+
+"%SERVER_EXE%" -log -port=%GAME_PORT% -queryport=%QUERY_PORT%
+
+echo.
+echo 伺服器已停止運行。
+pause

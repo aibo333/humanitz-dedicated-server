@@ -1,0 +1,76 @@
+; =============================================================================
+; HumanitZ 專屬伺服器設定範本 (GameServerSettings.ini)
+;
+; 使用方式：
+; 1. 先啟動一次伺服器讓它產生預設檔案（並參考安裝目錄內的 REF_GameServerSettings.ini）。
+; 2. 修改前請務必「先完全關閉伺服器」，否則設定可能被覆蓋或無法生效。
+; 3. 將設定檔放到伺服端對應路徑（依版本通常位於下列其中一處）：
+;    - server\HumanitZServer\GameServerSettings.ini
+;    - server\TSSGame\Saved\Config\WindowsServer\GameServerSettings.ini
+; =============================================================================
+
+[Host Settings]
+; 顯示在遊戲內伺服器列表的名稱
+ServerName="My HumanitZ Custom Server"
+
+; 加入房間密碼（建議設定密碼，若留空 "" 則為公開房）
+Password="ChangeMe123"
+
+; 存檔名稱識別字
+SaveName="WorldSave"
+
+; 管理員密碼（進遊戲後在聊天室輸入 /AdminAccess 密碼 取得管理權限）
+AdminPass="ChangeAdminPass123"
+
+; 最大同時在線人數（預設 16，官方最高支援 24；設為 8 即可突破內建 4 人上限）
+MaxPlayers=8
+
+; 為白名單保留的欄位數（0 = 關閉）
+ReserveSlots=0
+
+; 是否僅限 F_MVPAccess.txt 白名單玩家加入（false = 不限制）
+OnlyAllowedPlayers=false
+
+; 是否允許 Steam 家庭共享帳號加入
+AllowFamilySharing=true
+
+; 是否限制重生點數量
+LimitedSpawns=false
+
+[World Settings]
+; 自動存檔間隔（秒）
+SaveIntervalSec=300
+
+; 是否開啟永久死亡（false = 關閉，true = 開啟）
+PermaDeath=false
+
+; 死亡掉落設定（0 = 僅背包與裝備武器；1 = 背包、裝備武器與口袋；2 = 全身掉光）
+OnDeath=1
+
+; 重生時是否清除感染狀態
+ClearInfection=false
+
+; 是否開啟玩家間傷害（false = PvE 合作，true = PvP）
+PVP=false
+
+; 是否開啟鷹眼視野
+EagleEye=true
+
+; 是否開啟空投補給
+AirDrop=true
+
+; 武器是否會損壞
+WeaponBreak=true
+
+; 多人模式是否允許睡覺快轉時間
+MultiplayerSleep=false
+
+; 起始季節（0 = 夏天，1 = 秋天，2 = 冬天，3 = 春天）
+StartingSeason=1
+
+; 是否允許拆解建築物
+AllowDismantle=true
+
+; 白天與夜晚長度（單位：真實分鐘，可依需求啟用）
+; DayDur=40
+; NightDur=20

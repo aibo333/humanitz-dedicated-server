@@ -31,6 +31,11 @@ echo [2/3] 開始下載 / 更新 HumanitZ Dedicated Server (AppID: %APP_ID%)...
 "%STEAMCMD_DIR%\steamcmd.exe" +force_install_dir "%SERVER_DIR%" +login anonymous +app_update %APP_ID% validate +quit
 
 if errorlevel 1 (
+    echo [提示] 第一次執行 SteamCMD 可能正在進行自我更新，自動重試一次...
+    "%STEAMCMD_DIR%\steamcmd.exe" +force_install_dir "%SERVER_DIR%" +login anonymous +app_update %APP_ID% validate +quit
+)
+
+if errorlevel 1 (
     echo [錯誤] SteamCMD 執行失敗，請檢查網路連線或磁碟空間。
     if /i not "%CI%"=="true" if /i not "%NO_PAUSE%"=="1" pause
     exit /b 1

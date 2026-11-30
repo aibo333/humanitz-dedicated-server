@@ -54,20 +54,20 @@ humanitz-dedicated-server/
 ### 步驟 2：第一次啟動（產生預設設定檔）
 
 1. 雙擊執行 `scripts\start_server.bat`。
-2. 等待命令提示字元視窗跑完初始化，出現 **`Session created!`** 字樣後，**關閉視窗**停止伺服器。
+2. 等待命令提示字元視窗跑完初始化（若使用第一次執行，請待開服初始化完成後），**關閉視窗**停止伺服器。
    > ⚠️ **重要提醒**：日後每次要修改 `GameServerSettings.ini` 前，都必須**先完全關閉伺服器**，否則修改可能會被伺服器關機寫回覆蓋或無法生效。
 
 ---
 
 ### 步驟 3：自訂人數上限與遊戲參數（`GameServerSettings.ini`）
 
-1. 到 `server\` 底下找到剛生成的 `GameServerSettings.ini`（依版本通常位於 `server\TSSGame\Saved\Config\WindowsServer\GameServerSettings.ini` 或 `server\HumanitZServer\GameServerSettings.ini`；同目錄下通常還會有官方提供的 `REF_GameServerSettings.ini` 可對照最新參數）。
-2. 參考本倉庫的 [`config/GameServerSettings.ini.example`](config/GameServerSettings.ini.example)，修改以下關鍵欄位：
-   - `ServerName="你的房間名稱"`
+1. 到 `server\HumanitZServer\` 底下查看設定檔路徑（官方最新版本自帶 `server\HumanitZServer\REF_GameServerSettings.ini` 範本；執行檔為 `server\HumanitZServer.exe`，並附帶 RCON 工具 `server\RCON_Utility\HMZ RCON.exe`）。
+2. 將設定檔複製／編輯為 `server\HumanitZServer\GameServerSettings.ini`（若舊版環境則是 `server\TSSGame\Saved\Config\WindowsServer\GameServerSettings.ini`），並參考本倉庫的 [`config/GameServerSettings.ini.example`](config/GameServerSettings.ini.example) 修改以下關鍵欄位：
+   - `ServerName="你的房間名稱"`（官方提醒：名稱請避免包含 `Official` 字樣）
    - `Password="房間密碼"`（建議設定，避免陌生人連入）
-   - `AdminPass="管理員密碼"`（進入遊戲後可在聊天室輸入 `/AdminAccess 管理員密碼` 取得管理權限）
+   - `AdminPass="管理員密碼"`（進入遊戲後可在聊天室輸入 `/adminaccess 管理員密碼` 取得管理權限）
    - `MaxPlayers=8`（**注意拼字為 `MaxPlayers` 複數**，設為你想要的人數，預設 16、最高 24）
-   - 其他如 `PVP`、`PermaDeath`、`OnDeath`、`StartingSeason`、`DayDur`、`NightDur` 等參數可依團隊喜好調整。
+   - 其他如 `PVP`、`PermaDeath`、`OnDeath`（`0`～`3`）、`StartingSeason`、`DayDur`、`NightDur` 等參數可依團隊喜好調整。
 3. 存檔後重新執行 `scripts\start_server.bat`。
 
 ---

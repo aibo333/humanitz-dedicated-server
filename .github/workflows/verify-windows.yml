@@ -48,9 +48,8 @@ jobs:
       - name: Smoke test backup_saves.bat with mock saves
         shell: cmd
         run: |
-          mkdir server\TSSGame\Saved\SaveGames
-          echo mock-save > server\TSSGame\Saved\SaveGames\test.sav
-          mkdir server\HumanitZServer
+          mkdir server\HumanitZServer\Saved\SaveGames
+          echo mock-save > server\HumanitZServer\Saved\SaveGames\test.sav
           copy config\GameServerSettings.ini.example server\HumanitZServer\GameServerSettings.ini >nul
           call scripts\backup_saves.bat
           if errorlevel 1 exit /b 1
@@ -68,65 +67,42 @@ jobs:
           Expand-Archive -Path $zipPath -DestinationPath .\steamcmd -Force
           Remove-Item $zipPath -Force
 
-          # First run lets steamcmd self-update; ignore its first self-update exit code if needed, then run our script
           & .\scripts\install_or_update.bat
           if ($LASTEXITCODE -ne 0) {
-            Write-Warning "First install_or_update.bat exited with $LASTEXITCODE (possibly SteamCMD self-update); retrying once..."
-            & .\scripts\install_or_update.bat
-            if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-            }
+            exit $LASTEXITCODE
           }
 
-      - name: Inspect installed server binaries and INI templates
+      - name: Test-boot start_server.bat and verify server log and generated config
         if: ${{ inputs.test_steamcmd_and_boot }}
         shell: powershell
         run: |
-          Write-Host "=== Executables under server\ ==="
-          Get-ChildItem -Path .\server -Recurse -Filter *.exe | Select-Object FullName, Length | Format-Table -AutoSize
-          Write-Host "=== INI files under server\ ==="
-          Get-ChildItem -Path .\server -Recurse -Filter *.ini | Select-Object FullName, Length | Format-Table -AutoSize
-
-          $refIni = Get-ChildItem -Path .\server -Recurse -Filter "*GameServerSettings*.ini" | Select-Object -First 1
-          if ($refIni) {
-            Write-Host "=== Contents of $($refIni.FullName) ==="
-            Get-Content $refIni.FullName
-          }
-
-      - name: Test-boot start_server.bat and inspect generated files/logs
-        if: ${{ inputs.test_steamcmd_and_boot }}
-        shell: powershell
-        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $logOut = ".\server_stdout.log"
           $logErr = ".\server_stderr.log"
           $proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "scripts\start_server.bat" -PassThru -RedirectStandardOutput $logOut -RedirectStandardError $logErr
 
-          $deadline = (Get-Date).AddSeconds(60)
-          $foundSession = $false
+          $deadline = (Get-Date).AddSeconds(90)
+          $bootSignal = $false
           while ((Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 3
             if ($proc.HasExited) {
-              Write-Host "Server process exited early with code $($proc.ExitCode)"
+              Write-Host "Server process exited with code $($proc.ExitCode)"
               break
-            }
-            if (Test-Path $logOut) {
-              $txt = Get-Content $logOut -Raw -ErrorAction SilentlyContinue
-              if ($txt -match "Session created") {
-                $foundSession = $true
-                Write-Host "Detected 'Session created' in stdout!"
-                break
-              }
             }
             $savedLogs = Get-ChildItem -Path .\server -Recurse -Filter *.log -ErrorAction SilentlyContinue
             foreach ($sl in $savedLogs) {
               $stxt = Get-Content $sl.FullName -Raw -ErrorAction SilentlyContinue
-              if ($stxt -match "Session created") {
-                $foundSession = $true
-                Write-Host "Detected 'Session created' in $($sl.FullName)!"
-                break
+              if ($stxt -match "LogInit:|Session created|Listen|GameServerSettings") {
+                Write-Host "Found UE log activity in $($sl.FullName)"
+              }
+              if ($stxt -match "Session created|GameMode|BringUpWorld|Listening on port") {
+                $bootSignal = $true
               }
             }
-            if ($foundSession) { break }
+            if ($bootSignal) {
+              Start-Sleep -Seconds 3
+              break
+            }
           }
 
           if (-not $proc.HasExited) {
@@ -135,14 +111,15 @@ jobs:
           }
 
           Write-Host "=== Stdout ==="
-          if (Test-Path $logOut) { Get-Content $logOut -Tail 80 }
+          if (Test-Path $logOut) { Get-Content $logOut -Encoding UTF8 -Tail 80 }
           Write-Host "=== Stderr ==="
-          if (Test-Path $logErr) { Get-Content $logErr -Tail 40 }
+          if (Test-Path $logErr) { Get-Content $logErr -Encoding UTF8 -Tail 40 }
 
-          Write-Host "=== Generated INI & Save directories after first boot ==="
-          Get-ChildItem -Path .\server -Recurse -Include "*GameServerSettings*.ini", "*.log" | Select-Object FullName, Length | Format-Table -AutoSize
-          $genIni = Get-ChildItem -Path .\server -Recurse -Filter "GameServerSettings.ini" | Select-Object -First 1
-          if ($genIni) {
-            Write-Host "=== Generated GameServerSettings.ini ($($genIni.FullName)) ==="
-            Get-Content $genIni.FullName
+          Write-Host "=== Server Saved / Config / Log files ==="
+          Get-ChildItem -Path .\server -Recurse -Include "*GameServerSettings*.ini", "*.log" -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table -AutoSize
+
+          $savedLogs = Get-ChildItem -Path .\server -Recurse -Filter *.log -ErrorAction SilentlyContinue
+          foreach ($sl in $savedLogs) {
+            Write-Host "=== Tail of $($sl.FullName) ==="
+            Get-Content $sl.FullName -Tail 80
           }

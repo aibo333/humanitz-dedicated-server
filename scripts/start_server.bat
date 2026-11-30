@@ -34,7 +34,7 @@ echo ===========================================================================
 echo 正在啟動 HumanitZ Dedicated Server...
 echo 執行檔: "%SERVER_EXE%"
 echo 遊戲埠: %GAME_PORT% (UDP) / Steam 查詢埠: %QUERY_PORT% (UDP)
-echo 當日誌出現 "Session created!" 即代表開服成功。
+echo 請等待伺服器初始化完成再進行連線。
 echo ============================================================================
 
 "%SERVER_EXE%" -log -port=%GAME_PORT% -queryport=%QUERY_PORT%

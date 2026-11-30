@@ -25,7 +25,7 @@ SearchID="HumanitZ_Dedicated"
 AdminPass="ChangeAdminPass123"
 
 ; 最大同時在線人數（預設 16，官方最高支援 24；設為 8 即可突破內建 4 人 Co-op 上限）
-MaxPlayers=8
+MaxPlayers=24
 
 ; 為白名單保留的欄位數（請將玩家 NetID 加入 F_ReservedSlots.txt；0 = 關閉）
 ReserveSlots=0
@@ -63,13 +63,13 @@ PermaDeath=false
 ; 1 = 掉落背包與手持武器
 ; 2 = 掉落口袋、背包與手持武器（預設）
 ; 3 = 掉落上述全部 + 身上裝備
-OnDeath=2
+OnDeath=1
 
 ; 死亡後復活等待秒數
 RespawnTimer=15
 
 ; 是否開啟玩家間傷害 PvP（false = 純合作 PvE，true = 開啟 PvP 與玩家容器/車輛互動）
-PVP=false
+PVP=true
 LogoutTimer=30
 
 ; 空投補給設定（AirDropInterval = 每隔幾個遊戲日空投一次）
@@ -83,7 +83,7 @@ WeaponBreak=true
 MaxOwnedCars=2
 
 ; 多人模式是否允許所有玩家同時做睡覺動作來快轉時間
-MultiplayerSleep=false
+MultiplayerSleep=true
 
 ; 物資重生與刷新時間（分鐘）
 LootRespawn=true
@@ -101,9 +101,9 @@ RarityResources=2
 RarityOther=2
 
 ; 殭屍難度（0=非常簡單, 1=簡單, 2=預設, 3=困難, 4=非常困難, 5=夢魘）
-ZombieDiffHealth=1
+ZombieDiffHealth=4
 ZombieDiffSpeed=2
-ZombieDiffDamage=3
+ZombieDiffDamage=4
 ZombieAmountMulti=1
 HumanAmountMulti=1
 ZombieDogMulti=1
@@ -122,8 +122,8 @@ AnimalRespawnTimer=90
 ; 季節與日夜長度（StartingSeason: 0=夏天, 1=秋天, 2=冬天, 3=春天；DayDur/NightDur 單位為真實分鐘）
 StartingSeason=1
 DaysPerSeason=5
-DayDur=40
-NightDur=20
+DayDur=20
+NightDur=10
 
 ; 飢餓／口渴等生理消耗速度（0=慢, 1=普通, 2=快）
 VitalDrain=1

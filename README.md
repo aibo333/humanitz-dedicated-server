@@ -32,7 +32,10 @@ humanitz-dedicated-server/
 | 獨立一台電腦純開伺服器 | **16 GB 以上** | 建議使用有線網路 |
 | 同一台電腦「開服＋自己進遊戲玩」 | **32 GB 以上** | 伺服端＋遊戲主程式同時運行較吃記憶體 |
 
-- **作業系統**：Windows 10 / Windows 11
+- **作業系統**：Windows 10 / Windows 11（或 Windows Server）
+- **必要系統執行庫（若為乾淨新系統或備用機請先安裝）**：
+  - Microsoft Visual C++ 可轉散發套件 (x64)
+  - DirectX End-User Runtime（若目標機未安裝過 Steam 遊戲，缺少 DirectX / VC++ 元件會導致 `HumanitZServer.exe` 無法啟動）
 - **Steam 帳號**：下載專屬伺服端**不需要額外買一份遊戲**（SteamCMD 使用匿名登入即可）
 - **網路連接埠**：`7777`（UDP，主遊戲埠）、`27015`（UDP，Steam 查詢埠）
 
@@ -51,10 +54,10 @@ humanitz-dedicated-server/
 
 ---
 
-### 步驟 2：第一次啟動（產生預設設定檔）
+### 步驟 2：第一次啟動（產生設定檔）
 
 1. 雙擊執行 `scripts\start_server.bat`。
-2. 等待命令提示字元視窗跑完初始化（若使用第一次執行，請待開服初始化完成後），**關閉視窗**停止伺服器。
+2. 腳本若偵測到 `server\HumanitZServer\GameServerSettings.ini` 尚未存在，會自動從官方附帶的 `REF_GameServerSettings.ini` 複製一份出來；待伺服器初始化完成後**關閉視窗**停止伺服器。
    > ⚠️ **重要提醒**：日後每次要修改 `GameServerSettings.ini` 前，都必須**先完全關閉伺服器**，否則修改可能會被伺服器關機寫回覆蓋或無法生效。
 
 ---

@@ -30,6 +30,13 @@ if "%SERVER_EXE%"=="" (
     exit /b 1
 )
 
+if exist "%SERVER_DIR%\HumanitZServer\REF_GameServerSettings.ini" (
+    if not exist "%SERVER_DIR%\HumanitZServer\GameServerSettings.ini" (
+        echo [初始化] 找不到 GameServerSettings.ini，自動從 REF_GameServerSettings.ini 建立預設設定檔...
+        copy /Y "%SERVER_DIR%\HumanitZServer\REF_GameServerSettings.ini" "%SERVER_DIR%\HumanitZServer\GameServerSettings.ini" >nul
+    )
+)
+
 echo ============================================================================
 echo 正在啟動 HumanitZ Dedicated Server...
 echo 執行檔: "%SERVER_EXE%"

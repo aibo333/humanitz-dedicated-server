@@ -1,0 +1,170 @@
+; =============================================================================
+; HumanitZ 專屬伺服器設定範本 v2 (GameServerSettings.v2.ini.example)
+; 依據本地 v1 客製範本與官方 Version 39 REF_GameServerSettings.ini 調整
+;
+; v2 變更重點：
+; - XpMultiplier=2（雙倍經驗）
+; - LootRespawnTimer=30 / PickupRespawnTimer=30（30 分鐘重生）
+; - 全部 Rarity* = 4（極豐富物資）
+; - ZombieDiffHealth=2 / ZombieDiffSpeed=2 / ZombieDiffDamage=5（預設血速、夢魘傷害）
+; - ZombieAmountMulti=2（雙倍殭屍數量）
+; - AnimalMulti=2 / AnimalRespawnTimer=30（雙倍動物、30 分鐘重生）
+; - AIEvent=3（高頻率突襲事件）
+;
+; 使用方式：
+; 1. 修改／套用前請務必「先完全關閉伺服器」，否則設定可能被覆蓋或無法生效。
+; 2. 複製本檔並改名為 server\HumanitZServer\GameServerSettings.ini，並修改密碼與房名。
+; =============================================================================
+
+[Host Settings]
+; 顯示在遊戲內伺服器列表的名稱（官方提醒：名稱內避免包含 "Official" 字樣）
+ServerName="My HumanitZ Custom Server"
+
+; 加入房間密碼（建議設定密碼，若留空 "" 則為公開房）
+Password="ChangeMe123"
+
+; 存檔名稱識別字
+SaveName="DedicatedSaveMP"
+
+; 搜尋群組標籤（預設為 "HumanitZ_Dedicated"；若修改此值，玩家搜尋時須指定相同的 SearchID）
+SearchID="HumanitZ_Dedicated"
+
+; 管理員密碼（進遊戲後在聊天室輸入 /adminaccess 密碼 取得管理權限）
+AdminPass="ChangeAdminPass123"
+
+; 最大同時在線人數（預設 16，官方最高支援 24）
+MaxPlayers=24
+
+; 為白名單保留的欄位數（請將玩家 NetID 加入 F_ReservedSlots.txt；0 = 關閉）
+ReserveSlots=0
+
+; RCON 遠端管理工具設定（搭配 server\RCON_Utility\HMZ RCON.exe 使用）
+RCONEnabled=false
+RConPort=8888
+RCONPass=""
+
+; 是否關閉玩家死亡／進出通知（true = 一般玩家看不到廣播，僅管理員可見）
+NoDeathFeedback=true
+NoJoinFeedback=true
+
+; 是否限制僅能海岸隨機重生或使用現有重生點
+LimitedSpawns=false
+
+; 是否啟用官方全域黑名單
+UseGlobalBanList=true
+
+; 是否允許 Steam 家庭共享帳號加入
+AllowFamilySharing=true
+
+[World Settings]
+; 經驗值倍率（1 = 預設，2 = 雙倍）
+XpMultiplier=2
+
+; 自動存檔間隔（秒；0 = 關閉自動存檔）
+SaveIntervalSec=300
+
+; 是否開啟永久死亡（false = 關閉，true = 死亡後角色刪除須重建）
+PermaDeath=false
+
+; 死亡掉落設定：
+; 0 = 不掉落任何物品
+; 1 = 掉落背包與手持武器
+; 2 = 掉落口袋、背包與手持武器（預設）
+; 3 = 掉落上述全部 + 身上裝備
+OnDeath=1
+
+; 死亡後復活等待秒數
+RespawnTimer=15
+
+; 是否開啟玩家間傷害 PvP（false = 純合作 PvE，true = 開啟 PvP 與玩家容器/車輛互動）
+PVP=true
+LogoutTimer=30
+
+; 空投補給設定（AirDropInterval = 每隔幾個遊戲日空投一次）
+AirDrop=true
+AirDropInterval=1
+
+; 武器耐久歸零時是否損壞消失（false = 仍會耗耐久至無法正常使用，但會留在背包不會消失，可修理）
+WeaponBreak=true
+
+; 每位玩家最多可認領的車輛數量
+MaxOwnedCars=2
+
+; 多人模式是否允許所有玩家同時做睡覺動作來快轉時間
+MultiplayerSleep=true
+
+; 物資重生與刷新時間（分鐘）
+LootRespawn=true
+LootRespawnTimer=30
+PickupRespawnTimer=30
+
+; 各類物資豐富度（0 = 極稀少, 1 = 偏少, 2 = 預設, 3 = 豐富, 4 = 極豐富）
+RarityFood=4
+RarityDrink=4
+RarityMelee=4
+RarityRanged=4
+RarityAmmo=4
+RarityArmor=4
+RarityResources=4
+RarityOther=4
+
+; 殭屍難度（0=非常簡單, 1=簡單, 2=預設, 3=困難, 4=非常困難, 5=夢魘）
+ZombieDiffHealth=2
+ZombieDiffSpeed=2
+ZombieDiffDamage=5
+ZombieAmountMulti=2
+HumanAmountMulti=1
+ZombieDogMulti=1
+ZombieRespawnTimer=90
+HumanRespawnTimer=90
+
+; 人類強盜難度（0=非常簡單 ~ 5=夢魘）
+HumanHealth=2
+HumanSpeed=2
+HumanDamage=2
+
+; 動物生成倍率與重生時間（分鐘）
+AnimalMulti=2
+AnimalRespawnTimer=30
+
+; 季節與日夜長度（StartingSeason: 0=夏天, 1=秋天, 2=冬天, 3=春天；DayDur/NightDur 單位為真實分鐘）
+StartingSeason=1
+DaysPerSeason=5
+DayDur=20
+NightDur=10
+
+; 飢餓／口渴等生理消耗速度（0=慢, 1=普通, 2=快）
+VitalDrain=1
+
+; 夥伴犬設定
+DogEnabled=true
+RecruitDog=true
+DogNum=8
+CompanionHealth=1
+CompanionDmg=1
+
+; 建築與領地設定
+BuildingHealth=1
+AllowDismantle=true
+AllowHouseDismantle=true
+Territory=true
+FreeBuild=true
+NoBuildZone=true
+
+; 腐敗、清理與發電機油耗
+Decay=7
+BuildingDecay=7
+PickupCleanup=6
+FakeBuildingCleanup=3000
+FoodDecay=1
+GenFuel=1
+BackpackCleanup=0
+RecycleCar=14
+
+; 睡眠剝奪效果、空服暫停時間、語音、AI 事件與爆頭模式
+Sleep=true
+FreezeTime=true
+Voip=true
+AIEvent=3
+WeaponDurabilityMulti=1
+HeadshotOnlyMode=false

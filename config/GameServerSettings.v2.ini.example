@@ -10,6 +10,7 @@
 ; - ZombieAmountMulti=2（雙倍殭屍數量）
 ; - AnimalMulti=2 / AnimalRespawnTimer=30（雙倍動物、30 分鐘重生）
 ; - AIEvent=3（高頻率突襲事件）
+; - WeaponBreak=false（耐久歸零不消失，留在背包可修理）
 ;
 ; 使用方式：
 ; 1. 修改／套用前請務必「先完全關閉伺服器」，否則設定可能被覆蓋或無法生效。
@@ -85,7 +86,7 @@ AirDrop=true
 AirDropInterval=1
 
 ; 武器耐久歸零時是否損壞消失（false = 仍會耗耐久至無法正常使用，但會留在背包不會消失，可修理）
-WeaponBreak=true
+WeaponBreak=false
 
 ; 每位玩家最多可認領的車輛數量
 MaxOwnedCars=2
